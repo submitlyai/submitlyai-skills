@@ -4,16 +4,14 @@ Open [Agent Skills](https://agentskills.io/) for working with RFPs, tenders and 
 with a `SKILL.md` file, so it works in **Claude Code, Claude.ai, OpenAI Codex, Cursor, GitHub Copilot, Gemini CLI,
 OpenCode, Windsurf** and the other agents that support the standard.
 
-<!-- Replace <owner> with the GitHub user or organisation that hosts this repo. -->
-
-[![Download rfp-analysis.zip](https://img.shields.io/badge/Download-rfp--analysis.zip-2ea44f?style=for-the-badge&logo=github)](https://github.com/<owner>/submitlyai-skills/releases/latest/download/rfp-analysis.zip)
+[![Download rfp-analysis.zip](https://img.shields.io/badge/Download-rfp--analysis.zip-2ea44f?style=for-the-badge&logo=github)](https://github.com/submitlyai/submitlyai-skills/releases/latest/download/rfp-analysis.zip)
 [![Agent Skills compatible](https://img.shields.io/badge/Agent_Skills-compatible-blue?style=for-the-badge)](https://agentskills.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey?style=for-the-badge)](LICENSE)
 
 **Install in any agent with one command:**
 
 ```bash
-npx skills add <owner>/submitlyai-skills --skill rfp-analysis
+npx skills add submitlyai/submitlyai-skills --skill rfp-analysis
 ```
 
 ## Skills
@@ -58,31 +56,31 @@ Needs [Node.js](https://nodejs.org/) 22.20 or later. The [`skills`](https://gith
 the agents you have and installs the skill in the right place for each.
 
 ```bash
-npx skills add <owner>/submitlyai-skills --skill rfp-analysis
+npx skills add submitlyai/submitlyai-skills --skill rfp-analysis
 ```
 
 Useful variants:
 
 ```bash
 # Install for your user (all projects), not only this project
-npx skills add <owner>/submitlyai-skills --skill rfp-analysis -g
+npx skills add submitlyai/submitlyai-skills --skill rfp-analysis -g
 ```
 
 ```bash
 # Install for specific agents only, without prompts
-npx skills add <owner>/submitlyai-skills --skill rfp-analysis -a claude-code -a codex -a cursor -y
+npx skills add submitlyai/submitlyai-skills --skill rfp-analysis -a claude-code -a codex -a cursor -y
 ```
 
 ```bash
 # Try it once without installing
-npx skills use <owner>/submitlyai-skills@rfp-analysis
+npx skills use submitlyai/submitlyai-skills@rfp-analysis
 ```
 
-With the GitHub CLI (preview feature), you can use `gh skill install <owner>/submitlyai-skills` instead.
+With the GitHub CLI (preview feature), you can use `gh skill install submitlyai/submitlyai-skills` instead.
 
 ### Option 2: Download the zip
 
-Click **[Download rfp-analysis.zip](https://github.com/<owner>/submitlyai-skills/releases/latest/download/rfp-analysis.zip)**.
+Click **[Download rfp-analysis.zip](https://github.com/submitlyai/submitlyai-skills/releases/latest/download/rfp-analysis.zip)**.
 The zip holds one folder, `rfp-analysis/`, with `SKILL.md` inside. Upload it to a web app (see Claude.ai below), or
 unzip it into your agent's skills folder from the table in Option 3.
 
@@ -107,7 +105,7 @@ agent changes its folder, its own docs win.
 For example, for Codex in the current project:
 
 ```bash
-git clone https://github.com/<owner>/submitlyai-skills.git /tmp/submitlyai-skills
+git clone https://github.com/submitlyai/submitlyai-skills.git /tmp/submitlyai-skills
 mkdir -p .agents/skills && cp -R /tmp/submitlyai-skills/skills/rfp-analysis .agents/skills/
 ```
 

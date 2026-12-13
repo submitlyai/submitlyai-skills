@@ -419,8 +419,7 @@ id,category,item,details,source,priority
 
 ## Open questions
 
-- What is the GitHub owner/org for this repo (needed for the install command and the badge URL)? It has no remote yet.
-  The README will use a `<owner>` placeholder until we know.
-- Which license? MIT is the usual choice for shared skills; it lets others install and change them.
+- Resolved 2026-12-13: the repo is `submitlyai/submitlyai-skills` on GitHub; the README uses that owner.
+- Resolved 2026-12-13: MIT license.
 - Is "Proposal response to the RFP" the right default document type for SubmitlyAI, or is there a standard set of
   document types the product already uses?
