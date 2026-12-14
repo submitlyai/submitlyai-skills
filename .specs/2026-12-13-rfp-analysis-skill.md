@@ -144,6 +144,29 @@ chat tools with no skill support.
 - WHEN the user asks to analyse it
 - THEN the skill asks for the text to be pasted and does not guess
 
+### Requirement: Same files in chat mode
+
+Added 2026-12-14 at the user's request. In chat mode the skill SHALL produce the same two files as file mode,
+`<rfp-name>-summary.md` and `<rfp-name>-plan.csv`, without running code. It MUST create them as two separate
+downloadable documents with the app's own document feature (for example artifacts or canvas), titled with the file
+names and holding exactly the file content. If the app has no document feature, it MUST put each file in the reply as
+one fenced block labelled with its file name. The reply MUST NOT repeat the file contents. This replaces the single
+reply layout in "Chat mode" above.
+
+#### Scenario: App with documents
+
+- GIVEN a chat app that can create downloadable documents and has no code execution
+- WHEN the user asks to analyse the sample RFP
+- THEN two documents named `sample-rfp-summary.md` and `sample-rfp-plan.csv` are created, and both pass the validator
+  when downloaded
+
+#### Scenario: App without documents
+
+- GIVEN a chat app that cannot create documents
+- WHEN the user asks to analyse the sample RFP
+- THEN the reply has a `markdown` block labelled `sample-rfp-summary.md` and a `csv` block labelled
+  `sample-rfp-plan.csv`, and their contents pass the validator
+
 ### Requirement: Accept an RFP document
 
 The skill SHALL accept one RFP file in PDF, DOCX, Markdown or plain-text format and extract its text before analysis.
@@ -418,7 +441,10 @@ id,category,item,details,source,priority
 - [x] 7.1 Split `SKILL.md` into file mode and chat mode, with the mode choice, the chat check list and reply layout.
 - [x] 7.2 Add `references/chat-prompt.md`, both prompts in one for chat tools.
 - [x] 7.3 Update the README: chat mode, Claude.ai without code execution, single-paste prompt for ChatGPT.
-- [ ] 7.4 Try it in Claude.ai with code execution off, and in ChatGPT with the chat prompt.
+- [x] 7.4 Deliver the same two files in chat mode through the app's document feature, with labelled blocks as the
+  fallback (2026-12-14).
+- [ ] 7.5 Try it in Claude.ai with code execution off, and in ChatGPT with the chat prompt; download both files and
+  run the validator on them.
 
 ## Verification
 

@@ -1,18 +1,20 @@
 ---
 name: rfp-analysis
-description: Analyse an RFP (request for proposal, tender, ITT or RFQ) and produce two outputs - a concise Markdown summary of the RFP and a CSV plan for writing the response document. Saves them as files when it can, or returns both in the chat when there is no code execution or file access. Use when the user shares, pastes or points to an RFP or tender document (PDF, DOCX, Markdown or text) and asks to analyse it, summarise it, break it down, find the key dates and requirements, or plan the bid, proposal or response.
+description: Analyse an RFP (request for proposal, tender, ITT or RFQ) and produce two files - a concise Markdown summary of the RFP (<name>-summary.md) and a CSV plan for writing the response document (<name>-plan.csv). Works with or without code execution: in a plain chat it creates the same two files as downloadable documents. Use when the user shares, pastes or points to an RFP or tender document (PDF, DOCX, Markdown or text) and asks to analyse it, summarise it, break it down, find the key dates and requirements, or plan the bid, proposal or response.
 license: MIT
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   author: SubmitlyAI
 ---
 
 # RFP Analysis
 
-Turn one RFP into two outputs:
+Turn one RFP into two files:
 
-1. **Summary** - a concise, scannable Markdown summary of the RFP.
-2. **Plan** - a CSV plan for writing the response document, one row per plan item.
+1. **`<rfp-name>-summary.md`** - a concise, scannable Markdown summary of the RFP.
+2. **`<rfp-name>-plan.csv`** - a CSV plan for writing the response document, one row per plan item.
+
+The two files are the same in every mode. Only how you read the RFP, check the files and hand them over changes.
 
 All paths below are relative to this skill's folder.
 
@@ -20,15 +22,13 @@ All paths below are relative to this skill's folder.
 
 - **File mode**: use it when you can run commands and write files. The outputs are saved as
   `<rfp-name>-summary.md` and `<rfp-name>-plan.csv`. Scripts need Python 3 and nothing else.
-- **Chat mode**: use it when you cannot run commands or cannot write files (for example a chat app with code
-  execution turned off), or when the user asks for the results in the chat. Both outputs go in your reply. No
-  scripts and no files are needed.
+- **Chat mode**: use it when you cannot run commands or cannot write to a file system (for example a normal chat with
+  code execution turned off). No code is needed. You create the same two files with the chat app's own feature for
+  documents the user can download, such as artifacts, canvas or file attachments. If the app has no such feature, you
+  put both files in your reply as copyable blocks.
 
 If you are not sure, try file mode. If a command or file write fails because the tool is not available, switch to
 chat mode and carry on; do not ask the user to turn anything on.
-
-The summary and plan rules are the same in both modes. Only how you read the RFP, check the outputs and deliver them
-changes.
 
 ## Inputs
 
@@ -149,21 +149,38 @@ Plan:
 - [ ] `id` runs 1, 2, 3, … and `priority` is `High`, `Medium` or `Low` on every row.
 - [ ] No blank lines and no line breaks inside fields.
 
-### Step 4 - Reply
+### Step 4 - Create the two files
 
-Reply with exactly this layout and nothing before it. Use the RFP's file name for `<rfp-name>`, or a short name
-from its title if it was pasted.
+Use the RFP's file name without its extension for `<rfp-name>` (for example `city-website` for `city-website.pdf`),
+or a short kebab-case name from its title if the RFP was pasted.
+
+**If the app can create documents or files for the user to download** (for example artifacts, canvas, or files
+attached to the reply), create two of them. Creating a document is not code execution, so use this whenever it is
+available:
+
+| File | Title / file name | Type | Content |
+|------|-------------------|------|---------|
+| Summary | `<rfp-name>-summary.md` | Markdown document | The summary exactly as written: starts with `# <RFP title>`, ends with `## Key Takeaways`. No code fence around it. |
+| Plan | `<rfp-name>-plan.csv` | Plain text or code, language `csv` | Only the header line and the data rows. No code fence, no Markdown table, no other text. |
+
+- Give each document the file name as its title, so it downloads with the right name.
+- Create two separate documents. Do not put both files in one document.
+- The content of each document must be exactly what file mode would save to disk.
+
+**If the app cannot create documents**, put both files in the reply as two fenced blocks, each headed by its file
+name, so the user can copy each one into a file:
 
 ````
+**`<rfp-name>-summary.md`**
+
+```markdown
 # <RFP title>
+...
+## Key Takeaways
+...
+```
 
-<the rest of the summary, ending with ## Key Takeaways>
-
----
-
-## Response Plan (CSV)
-
-Save this as `<rfp-name>-plan.csv` to open it in a spreadsheet.
+**`<rfp-name>-plan.csv`**
 
 ```csv
 id,category,item,details,source,priority
@@ -171,11 +188,12 @@ id,category,item,details,source,priority
 ```
 ````
 
-- The summary goes in the reply as normal Markdown, so it shows formatted. Do not put it in a code block.
-- The plan goes in one `csv` code block so the user can copy it in one go and the commas stay intact.
-- Do not add any other text before the summary or after the CSV block.
-- If your app can attach files to a reply, you may also attach `<rfp-name>-summary.md` and `<rfp-name>-plan.csv`,
-  but the reply must still contain both outputs as shown above.
+The fence here only marks where each file starts and ends in the chat. It is not part of the file.
+
+### Step 5 - Reply
+
+After the files, write a short reply of no more than five lines: the two file names, then the submission deadline,
+any pass/fail requirements and the evaluation weightings. Do not repeat the summary or the plan in the reply.
 
 ## Example requests
 
@@ -183,4 +201,4 @@ id,category,item,details,source,priority
 - "Summarise this tender and plan our response" (with a file attached)
 - "Break down this RFP and plan a capability statement instead of a full proposal"
 - "Analyse the RFP and save the results in `./bids/2027-city`"
-- "Analyse this RFP and just give me the results here in the chat"
+- "Analyse this RFP" (in a normal chat, with no code execution)

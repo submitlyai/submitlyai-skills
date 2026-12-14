@@ -18,7 +18,7 @@ npx skills add submitlyai/submitlyai-skills --skill rfp-analysis
 
 | Skill | What it does |
 |-------|--------------|
-| [`rfp-analysis`](skills/rfp-analysis/SKILL.md) | Reads an RFP (PDF, DOCX, Markdown or text) and produces a Markdown **summary** of it and a CSV **plan** for writing the response, as files or straight in the chat. |
+| [`rfp-analysis`](skills/rfp-analysis/SKILL.md) | Reads an RFP (PDF, DOCX, Markdown or text) and produces two files: a Markdown **summary** of it and a CSV **plan** for writing the response. Works with or without code execution. |
 
 ### rfp-analysis
 
@@ -26,7 +26,7 @@ Give your agent an RFP and ask it to analyse it:
 
 > Analyse `./rfps/city-website.pdf`
 
-It produces two outputs. In a coding agent they are saved as files next to the RFP:
+It produces two files. In a coding agent they are saved next to the RFP:
 
 - **`city-website-summary.md`**: a short overview, then sections on scope, key dates, budget, mandatory
   requirements, evaluation criteria and submission rules, ending with **Key Takeaways**. Dates, figures and names are
@@ -48,11 +48,11 @@ Existing results are never overwritten: a second run writes `-2` files.
 
 #### Chat mode (no code execution needed)
 
-The skill also works where it cannot run code or save files, such as Claude.ai with code execution turned off. It
-then replies in the chat with both outputs: the summary as formatted Markdown, followed by the plan in a `csv` code
-block you can copy and save as a `.csv` file. You can also ask for this anywhere:
-
-> Analyse this RFP and just give me the results here in the chat
+The skill also runs in a normal chat, such as Claude.ai with code execution turned off. It does not need to run any
+code. It creates the same two files, `<rfp-name>-summary.md` and `<rfp-name>-plan.csv`, with the chat app's own
+document feature (artifacts in Claude.ai, canvas in ChatGPT), so you can download them. If an app has no document
+feature, the reply holds the two files as copyable blocks, each labelled with its file name. The reply itself is a
+short note with the deadline, pass/fail requirements and evaluation weightings.
 
 ## Install
 
@@ -125,15 +125,16 @@ Restart the agent or open a new session so it picks up the skill.
 2. In Claude, open **Settings → Capabilities → Skills** and choose **Upload skill**.
 3. Select `rfp-analysis.zip`, then turn the skill on.
 
-Code execution is optional. With it on, you get the two files to download. With it off, the skill replies in the chat
-with the summary and the CSV plan.
+Code execution is optional. Either way you get `<rfp-name>-summary.md` and `<rfp-name>-plan.csv` to download: with
+it on, the skill's scripts make and check the files; with it off, Claude creates them as artifacts.
 
 ### ChatGPT, the OpenAI API and other tools without skills
 
-**One paste, both outputs:** copy the text from
+**One paste, both files:** copy the text from
 [`references/chat-prompt.md`](skills/rfp-analysis/references/chat-prompt.md) into the system prompt, custom
 instructions (for example a ChatGPT project or custom GPT) or the first message. Then attach or paste the RFP. The
-reply contains the summary and the CSV plan, in the same layout as the skill's chat mode. Add a line such as
+tool creates the same two files as the skill, as canvas documents where it can, or as two copyable blocks labelled
+with their file names. No code execution is needed. Add a line such as
 "Document type: capability statement" to plan a different document.
 
 **Two steps, more control:** use the two original prompts one after the other.
