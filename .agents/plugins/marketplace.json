@@ -1,0 +1,20 @@
+{
+  "name": "submitlyai-skills",
+  "interface": {
+    "displayName": "SubmitlyAI Skills"
+  },
+  "plugins": [
+    {
+      "name": "submitlyai",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

@@ -128,7 +128,42 @@ Restart the agent or open a new session so it picks up the skill.
 Code execution is optional. Either way you get `<rfp-name>-summary.md` and `<rfp-name>-plan.csv` to download: with
 it on, the skill's scripts make and check the files; with it off, Claude creates them as artifacts.
 
-### ChatGPT, the OpenAI API and other tools without skills
+### ChatGPT and Codex (plugin marketplace)
+
+This repo is an OpenAI plugin marketplace. Add it once and install the **SubmitlyAI** plugin, which holds every skill
+in `skills/`. Plugin marketplaces from GitHub are not on every ChatGPT plan; if you do not see the option, use the
+paste-in prompt below.
+
+**ChatGPT, for yourself:**
+
+1. Open **Plugins → Personal → Add plugin marketplace**.
+2. Paste `https://github.com/submitlyai/submitlyai-skills` into **Source**. Leave **Git ref** and **Sparse paths**
+   blank, then choose **Add marketplace**.
+3. Back in **Plugins → Personal**, open **SubmitlyAI** and choose **Install**.
+4. Start a new chat, attach an RFP and ask "Analyse this RFP and plan the response."
+
+**ChatGPT workspace (admins):** open **Admin → Plugins → Add → Import marketplace**, enter
+`https://github.com/submitlyai/submitlyai-skills` as the source with **Path** empty, import it and make SubmitlyAI
+available to your users. Use **Sync now** on the source to pick up new versions. See OpenAI's guide,
+[Importing and syncing plugin marketplaces from GitHub](https://help.openai.com/en/articles/20001504-importing-and-syncing-plugin-marketplaces-from-github).
+
+**Codex CLI:**
+
+```bash
+codex plugin marketplace add submitlyai/submitlyai-skills
+```
+
+```bash
+codex plugin add submitlyai@submitlyai-skills
+```
+
+To update later:
+
+```bash
+codex plugin marketplace upgrade submitlyai-skills
+```
+
+### ChatGPT without plugins, the OpenAI API and other tools without skills
 
 **One paste, both files:** copy the text from
 [`references/chat-prompt.md`](skills/rfp-analysis/references/chat-prompt.md) into the system prompt, custom
@@ -174,19 +209,25 @@ skills/
       output_paths.py            # picks output file names, never overwrites
       validate_outputs.py        # checks the summary and CSV structure
     tests/fixtures/sample-rfp.md # a fictional RFP for testing
+.agents/plugins/marketplace.json # OpenAI plugin marketplace (ChatGPT, Codex)
+.codex-plugin/plugin.json        # the SubmitlyAI plugin: the repo root, skills from skills/
+assets/icon.svg                  # plugin icon
+.github/workflows/check.yml      # checks every skill and the plugin manifests
 .github/workflows/release.yml    # builds one zip per skill on each release
 .specs/                          # design plans
 ```
 
 To add a skill, create `skills/<skill-name>/SKILL.md` following the
 [Agent Skills specification](https://agentskills.io/). The `name` in its frontmatter must match the folder name. The
-release workflow zips every folder in `skills/` that has a `SKILL.md`.
+release workflow zips every folder in `skills/` that has a `SKILL.md`, and the SubmitlyAI plugin picks it up with no
+manifest change.
 
 ## Releasing
 
 Publish a GitHub release (for example `v1.0.0`). The
 [release workflow](.github/workflows/release.yml) builds `rfp-analysis.zip` (without `tests/`) and attaches it to the
-release, which makes the download button work.
+release, which makes the download button work. Bump `version` in
+[`.codex-plugin/plugin.json`](.codex-plugin/plugin.json) in the same release so ChatGPT and Codex show the new version.
 
 ## License
 

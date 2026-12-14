@@ -28,3 +28,24 @@ jobs:
             name="$(basename "$dir")"
             echo "$out" | grep -q "$name" || { echo "::error::Skill $name not listed"; exit 1; }
           done
+
+      - name: Plugin manifests are valid
+        run: |
+          set -e
+          m=.agents/plugins/marketplace.json
+          p=.codex-plugin/plugin.json
+          fail() { echo "::error::$1"; exit 1; }
+          jq -e . "$m" >/dev/null || fail "$m is not valid JSON"
+          jq -e . "$p" >/dev/null || fail "$p is not valid JSON"
+          name="$(jq -r .name "$p")"
+          src="$(jq -r --arg n "$name" '.plugins[] | select(.name == $n) | .source.path' "$m")"
+          [ -n "$src" ] || fail "$m has no plugin named '$name' (the name in $p)"
+          [ -f "$src/$p" ] || fail "Marketplace source path '$src' has no $p"
+          skills="$(jq -r .skills "$p")"
+          [ -d "$skills" ] || fail "Skills path '$skills' in $p does not exist"
+          ls "$skills"/*/SKILL.md >/dev/null 2>&1 || fail "No */SKILL.md under '$skills'"
+          for key in composerIcon logo; do
+            f="$(jq -r ".interface.$key // empty" "$p")"
+            [ -z "$f" ] || [ -f "$f" ] || fail "interface.$key '$f' in $p does not exist"
+          done
+          echo "Plugin '$name' OK: $(ls "$skills"/*/SKILL.md | wc -l | tr -d ' ') skill(s)"
