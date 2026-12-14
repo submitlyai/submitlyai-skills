@@ -1,0 +1,30 @@
+name: Check skills
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Every skill must load in the skills CLI
+        env:
+          DISABLE_TELEMETRY: "1"
+        run: |
+          out="$(npx -y skills add ./ --list 2>&1)"
+          echo "$out"
+          if echo "$out" | grep -qE "SKILLS_SKILL_SKIPPED|SKILLS_NO_VALID_SKILLS"; then
+            echo "::error::A SKILL.md failed to load. Check its YAML frontmatter (quote values that contain ': ')."
+            exit 1
+          fi
+          for dir in skills/*/; do
+            name="$(basename "$dir")"
+            echo "$out" | grep -q "$name" || { echo "::error::Skill $name not listed"; exit 1; }
+          done

@@ -1,6 +1,6 @@
 ---
 name: rfp-analysis
-description: Analyse an RFP (request for proposal, tender, ITT or RFQ) and produce two files - a concise Markdown summary of the RFP (<name>-summary.md) and a CSV plan for writing the response document (<name>-plan.csv). Works with or without code execution: in a plain chat it creates the same two files as downloadable documents. Use when the user shares, pastes or points to an RFP or tender document (PDF, DOCX, Markdown or text) and asks to analyse it, summarise it, break it down, find the key dates and requirements, or plan the bid, proposal or response.
+description: "Analyse an RFP (request for proposal, tender, ITT or RFQ) and produce two files - a concise Markdown summary of the RFP (<name>-summary.md) and a CSV plan for writing the response document (<name>-plan.csv). Works with or without code execution - in a plain chat it creates the same two files as downloadable documents. Use when the user shares, pastes or points to an RFP or tender document (PDF, DOCX, Markdown or text) and asks to analyse it, summarise it, break it down, find the key dates and requirements, or plan the bid, proposal or response."
 license: MIT
 metadata:
   version: "1.2.0"
