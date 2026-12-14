@@ -18,7 +18,7 @@ npx skills add submitlyai/submitlyai-skills --skill rfp-analysis
 
 | Skill | What it does |
 |-------|--------------|
-| [`rfp-analysis`](skills/rfp-analysis/SKILL.md) | Reads an RFP (PDF, DOCX, Markdown or text) and writes a Markdown **summary** of it and a CSV **plan** for writing the response. |
+| [`rfp-analysis`](skills/rfp-analysis/SKILL.md) | Reads an RFP (PDF, DOCX, Markdown or text) and produces a Markdown **summary** of it and a CSV **plan** for writing the response, as files or straight in the chat. |
 
 ### rfp-analysis
 
@@ -26,7 +26,7 @@ Give your agent an RFP and ask it to analyse it:
 
 > Analyse `./rfps/city-website.pdf`
 
-It writes two files next to the RFP:
+It produces two outputs. In a coding agent they are saved as files next to the RFP:
 
 - **`city-website-summary.md`**: a short overview, then sections on scope, key dates, budget, mandatory
   requirements, evaluation criteria and submission rules, ending with **Key Takeaways**. Dates, figures and names are
@@ -45,6 +45,14 @@ The plan is for a proposal response by default. To plan something else, say so:
 > Analyse this RFP and plan a capability statement
 
 Existing results are never overwritten: a second run writes `-2` files.
+
+#### Chat mode (no code execution needed)
+
+The skill also works where it cannot run code or save files, such as Claude.ai with code execution turned off. It
+then replies in the chat with both outputs: the summary as formatted Markdown, followed by the plan in a `csv` code
+block you can copy and save as a `.csv` file. You can also ask for this anywhere:
+
+> Analyse this RFP and just give me the results here in the chat
 
 ## Install
 
@@ -117,11 +125,18 @@ Restart the agent or open a new session so it picks up the skill.
 2. In Claude, open **Settings → Capabilities → Skills** and choose **Upload skill**.
 3. Select `rfp-analysis.zip`, then turn the skill on.
 
-Code execution must be on for the skill's scripts to run.
+Code execution is optional. With it on, you get the two files to download. With it off, the skill replies in the chat
+with the summary and the CSV plan.
 
 ### ChatGPT, the OpenAI API and other tools without skills
 
-You can still use the two prompts the skill is built on. They are plain text and work as system prompts anywhere:
+**One paste, both outputs:** copy the text from
+[`references/chat-prompt.md`](skills/rfp-analysis/references/chat-prompt.md) into the system prompt, custom
+instructions (for example a ChatGPT project or custom GPT) or the first message. Then attach or paste the RFP. The
+reply contains the summary and the CSV plan, in the same layout as the skill's chat mode. Add a line such as
+"Document type: capability statement" to plan a different document.
+
+**Two steps, more control:** use the two original prompts one after the other.
 
 1. **Summary**: use [`references/summary-prompt.md`](skills/rfp-analysis/references/summary-prompt.md) as the system
    prompt (or paste it first), then give it the RFP text. Save the answer as `<rfp-name>-summary.md`.
@@ -137,7 +152,8 @@ python3 skills/rfp-analysis/scripts/validate_outputs.py my-rfp-summary.md my-rfp
 
 ## Requirements
 
-- Python 3 (standard library only) for the helper scripts.
+- None for chat mode.
+- File mode: Python 3 (standard library only) for the helper scripts.
 - For PDFs, either `pdftotext` from poppler (`brew install poppler` or `apt install poppler-utils`) or the `pypdf`
   package (`python3 -m pip install pypdf`). DOCX, Markdown and text need nothing extra.
 - Scanned, image-only PDFs need OCR first, for example `ocrmypdf in.pdf out.pdf`.
@@ -151,6 +167,7 @@ skills/
     references/
       summary-prompt.md          # the summary prompt
       plan-prompt.md             # the planning prompt + CSV rules
+      chat-prompt.md             # both prompts in one, for chat tools
     scripts/
       extract_text.py            # PDF / DOCX / MD / TXT to text
       output_paths.py            # picks output file names, never overwrites

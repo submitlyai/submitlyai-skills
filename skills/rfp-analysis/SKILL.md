@@ -1,34 +1,69 @@
 ---
 name: rfp-analysis
-description: Analyse an RFP (request for proposal, tender, ITT or RFQ) and write two files - a concise Markdown summary of the RFP and a CSV plan for writing the response document. Use when the user shares or points to an RFP or tender document (PDF, DOCX, Markdown or text) and asks to analyse it, summarise it, break it down, find the key dates and requirements, or plan the bid, proposal or response.
+description: Analyse an RFP (request for proposal, tender, ITT or RFQ) and produce two outputs - a concise Markdown summary of the RFP and a CSV plan for writing the response document. Saves them as files when it can, or returns both in the chat when there is no code execution or file access. Use when the user shares, pastes or points to an RFP or tender document (PDF, DOCX, Markdown or text) and asks to analyse it, summarise it, break it down, find the key dates and requirements, or plan the bid, proposal or response.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   author: SubmitlyAI
 ---
 
 # RFP Analysis
 
-Turn one RFP document into two files, saved next to the RFP:
+Turn one RFP into two outputs:
 
-1. `<rfp-name>-summary.md` - a concise, scannable Markdown summary of the RFP.
-2. `<rfp-name>-plan.csv` - a plan for writing the response document, one row per plan item.
+1. **Summary** - a concise, scannable Markdown summary of the RFP.
+2. **Plan** - a CSV plan for writing the response document, one row per plan item.
 
-All paths below are relative to this skill's folder. Scripts need Python 3 and nothing else.
+All paths below are relative to this skill's folder.
+
+## Choose a mode
+
+- **File mode**: use it when you can run commands and write files. The outputs are saved as
+  `<rfp-name>-summary.md` and `<rfp-name>-plan.csv`. Scripts need Python 3 and nothing else.
+- **Chat mode**: use it when you cannot run commands or cannot write files (for example a chat app with code
+  execution turned off), or when the user asks for the results in the chat. Both outputs go in your reply. No
+  scripts and no files are needed.
+
+If you are not sure, try file mode. If a command or file write fails because the tool is not available, switch to
+chat mode and carry on; do not ask the user to turn anything on.
+
+The summary and plan rules are the same in both modes. Only how you read the RFP, check the outputs and deliver them
+changes.
 
 ## Inputs
 
-- **The RFP file** (required): `.pdf`, `.docx`, `.md`, `.markdown` or `.txt`. If the user has not given a path, ask
-  for it. If they pasted the RFP text into the chat, save it to `<short-name>.md` in the current folder and use that.
+- **The RFP** (required): an attached or uploaded file (`.pdf`, `.docx`, `.md`, `.markdown`, `.txt`), a file path, or
+  text pasted into the chat. If none is given, ask for it.
 - **Document type** (optional): what the plan is for. The default is **"Proposal response to the RFP"**. If the user
   names another type (for example "executive summary", "capability statement", "cover letter"), use theirs.
-- **Output folder** (optional): defaults to the folder that holds the RFP.
+- **Output folder** (optional, file mode only): defaults to the folder that holds the RFP.
 
-## Workflow
+## The two prompts
+
+Both modes write the outputs with these prompts. Read them before you write.
+
+- `references/summary-prompt.md` - the summary prompt and the extra RFP rules. Key rules:
+  - Only the summary: no "Here is a summary", no closing remarks.
+  - `# <RFP title>`, then a 2-3 sentence overview, then `##`/`###` sections with bullet points.
+  - **Bold** for critical points such as deadlines, mandatory requirements and pass/fail criteria.
+  - Copy every date, figure and name exactly. Write "Not stated in the RFP" rather than guess.
+  - End with `## Key Takeaways`.
+- `references/plan-prompt.md` - the planning prompt and the CSV rules. The "project summary" is the summary you
+  wrote; the "document requirements" are the document type. Key rules:
+  - Header: `id,category,item,details,source,priority`.
+  - `category` uses only these six values, each at least once, in this order: `Document Overview`, `Key Sections`,
+    `Content Sources`, `Formatting Guidelines`, `Key Points to Address`, `Quality Checklist`.
+  - Be specific to the document type and to this RFP: use its real page limits, criteria, dates and section numbers.
+  - Valid RFC 4180 CSV: quote fields that contain commas or quotes, double any inner quotes, no line breaks in
+    fields. `priority` is `High`, `Medium` or `Low`.
+
+If you cannot open the reference files, the key rules above are enough to do the job.
+
+## File mode
 
 ### Step 1 - Extract the text
 
-Run:
+If the user pasted the RFP text, save it to `<short-name>.md` in the current folder first. Then run:
 
 ```
 python3 scripts/extract_text.py <rfp-file> > <scratch-folder>/rfp.txt
@@ -45,8 +80,6 @@ python3 scripts/extract_text.py <rfp-file> > <scratch-folder>/rfp.txt
 
 ### Step 2 - Choose the output paths
 
-Run:
-
 ```
 python3 scripts/output_paths.py <rfp-file> [--out-dir <folder>]
 ```
@@ -56,34 +89,15 @@ It prints two lines: the summary path, then the plan path. If files with those n
 
 ### Step 3 - Write the summary
 
-Read `references/summary-prompt.md` and follow it exactly, using the RFP text as the source. Write the result to the
-summary path.
-
-Key rules (the reference file has all of them):
-
-- Only the summary: no "Here is a summary", no closing remarks, no surrounding code fence.
-- `# <RFP title>`, then a 2-3 sentence overview, then `##`/`###` sections with bullet points.
-- **Bold** for critical points such as deadlines, mandatory requirements and pass/fail criteria.
-- Copy every date, figure and name exactly. Write "Not stated in the RFP" rather than guess.
-- End with `## Key Takeaways`.
+Follow `references/summary-prompt.md` exactly, using the RFP text as the source. Write the result to the summary
+path, with no surrounding code fence.
 
 ### Step 4 - Write the plan
 
-Read `references/plan-prompt.md` and follow it exactly. The "project summary" is the summary you just wrote. The
-"document requirements" are the document type from the Inputs. Write the result to the plan path as CSV.
-
-Key rules (the reference file has all of them):
-
-- Header: `id,category,item,details,source,priority`.
-- `category` uses only these six values, each at least once, in this order: `Document Overview`, `Key Sections`,
-  `Content Sources`, `Formatting Guidelines`, `Key Points to Address`, `Quality Checklist`.
-- Be specific to the document type and to this RFP: use its real page limits, criteria, dates and section numbers.
-- Valid RFC 4180 CSV: quote fields that contain commas or quotes, double any inner quotes, no line breaks in fields.
-- Only the header and the rows: no introduction, no code fence.
+Follow `references/plan-prompt.md` exactly. Write the result to the plan path as CSV: only the header and the rows,
+with no introduction and no code fence.
 
 ### Step 5 - Check both files
-
-Run:
 
 ```
 python3 scripts/validate_outputs.py <summary-path> <plan-path>
@@ -92,8 +106,8 @@ python3 scripts/validate_outputs.py <summary-path> <plan-path>
 - Exit code 0: both files pass.
 - Exit code 1: it lists each problem. Fix the files and run it again until it passes.
 
-The script checks structure, not facts. Before you finish, also check the summary against the RFP text yourself:
-every date, amount and name in the summary must appear in the RFP.
+The script checks structure, not facts. Also check the summary against the RFP text yourself: every date, amount and
+name in the summary must appear in the RFP.
 
 ### Step 6 - Report
 
@@ -101,9 +115,72 @@ Tell the user the paths of both files, and in two or three lines the most import
 deadline, any mandatory or pass/fail requirements, and the evaluation weightings. Do not paste the whole summary
 into the chat unless the user asks.
 
+## Chat mode
+
+### Step 1 - Read the RFP
+
+Read the attached file or pasted text directly. For a very long RFP, read it in parts and note the key facts of each
+part as you go.
+
+If you cannot read the file (for example a scanned PDF with only images, or a file type you cannot open), **stop**
+and ask the user to paste the RFP text into the chat, or to run OCR on the PDF first. Do not guess at its contents.
+
+### Step 2 - Write the summary and the plan
+
+Write the summary with `references/summary-prompt.md`, then the plan with `references/plan-prompt.md`, as in "The two
+prompts" above.
+
+### Step 3 - Check before you reply
+
+Check both outputs against this list and fix anything that fails. It is the same list the file-mode script checks.
+
+Summary:
+
+- [ ] Starts with `# <RFP title>`, then an overview paragraph of 2-3 sentences. No "Here is", "Sure" or "Of course".
+- [ ] Has at least three `##` sections, uses bullet points, and puts critical points in **bold**.
+- [ ] The last `##` heading is `## Key Takeaways`, and nothing conversational follows it.
+- [ ] Every date, amount, percentage and name appears in the RFP exactly as written there.
+
+Plan:
+
+- [ ] First line is exactly `id,category,item,details,source,priority`.
+- [ ] Every row has 6 fields. Fields with commas or quotes are in double quotes; inner quotes are doubled.
+- [ ] All six categories appear, grouped in the standard order, using only the six exact values.
+- [ ] `id` runs 1, 2, 3, … and `priority` is `High`, `Medium` or `Low` on every row.
+- [ ] No blank lines and no line breaks inside fields.
+
+### Step 4 - Reply
+
+Reply with exactly this layout and nothing before it. Use the RFP's file name for `<rfp-name>`, or a short name
+from its title if it was pasted.
+
+````
+# <RFP title>
+
+<the rest of the summary, ending with ## Key Takeaways>
+
+---
+
+## Response Plan (CSV)
+
+Save this as `<rfp-name>-plan.csv` to open it in a spreadsheet.
+
+```csv
+id,category,item,details,source,priority
+1,Document Overview,...
+```
+````
+
+- The summary goes in the reply as normal Markdown, so it shows formatted. Do not put it in a code block.
+- The plan goes in one `csv` code block so the user can copy it in one go and the commas stay intact.
+- Do not add any other text before the summary or after the CSV block.
+- If your app can attach files to a reply, you may also attach `<rfp-name>-summary.md` and `<rfp-name>-plan.csv`,
+  but the reply must still contain both outputs as shown above.
+
 ## Example requests
 
 - "Analyse `./rfps/city-website.pdf`"
 - "Summarise this tender and plan our response" (with a file attached)
 - "Break down this RFP and plan a capability statement instead of a full proposal"
 - "Analyse the RFP and save the results in `./bids/2027-city`"
+- "Analyse this RFP and just give me the results here in the chat"

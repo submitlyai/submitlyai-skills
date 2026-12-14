@@ -117,6 +117,33 @@ that downloads a ready-to-upload `rfp-analysis.zip` from the latest GitHub relea
 - WHEN the release workflow runs
 - THEN `rfp-analysis.zip` is attached to the release
 
+### Requirement: Chat mode
+
+Added 2026-12-14 at the user's request. The skill SHALL work without code execution or file access. When it cannot
+run commands or write files, or the user asks for the results in the chat, it MUST return both outputs in its reply:
+the summary as normal Markdown, then `---`, a `## Response Plan (CSV)` heading, a one-line save hint and the plan in a
+single `csv` code block, with no other text before or after. It MUST check both outputs against the same rules the
+validator checks before replying. A single-paste prompt (`references/chat-prompt.md`) SHALL give the same reply in
+chat tools with no skill support.
+
+#### Scenario: Claude.ai with code execution off
+
+- GIVEN the skill is uploaded to Claude.ai and code execution is off
+- WHEN the user attaches the sample RFP and asks to analyse it
+- THEN the reply holds the summary and the CSV plan in the chat layout, and no files are expected
+
+#### Scenario: Chat output passes the validator
+
+- GIVEN a chat-mode reply
+- WHEN the summary part is saved as `.md` and the `csv` block as `.csv`
+- THEN `validate_outputs.py` passes on both
+
+#### Scenario: Unreadable file in chat mode
+
+- GIVEN an image-only PDF and no code execution
+- WHEN the user asks to analyse it
+- THEN the skill asks for the text to be pasted and does not guess
+
 ### Requirement: Accept an RFP document
 
 The skill SHALL accept one RFP file in PDF, DOCX, Markdown or plain-text format and extract its text before analysis.
@@ -386,6 +413,13 @@ id,category,item,details,source,priority
 - [ ] 6.4 Install with `npx skills add ./` into Claude Code and Codex and run it in each. (2026-12-13: install into `.agents/skills/` and `.claude/skills/` checked; a run inside Codex is still to do, as Codex is not installed on this machine.)
 - [x] 6.5 Build the zip locally with the workflow's command and check its layout.
 
+### 7. Chat mode (added 2026-12-14)
+
+- [x] 7.1 Split `SKILL.md` into file mode and chat mode, with the mode choice, the chat check list and reply layout.
+- [x] 7.2 Add `references/chat-prompt.md`, both prompts in one for chat tools.
+- [x] 7.3 Update the README: chat mode, Claude.ai without code execution, single-paste prompt for ChatGPT.
+- [ ] 7.4 Try it in Claude.ai with code execution off, and in ChatGPT with the chat prompt.
+
 ## Verification
 
 - Run the skill on `skills/rfp-analysis/tests/fixtures/sample-rfp.md`, then
@@ -416,6 +450,11 @@ id,category,item,details,source,priority
   **Install instructions** (download button, zip built on release).
 - Read the README and confirm it has sections for `npx skills`, Claude Code, Claude.ai, Codex, Cursor, Copilot, manual
   install and ChatGPT/API. Proves **Install instructions** (coverage).
+
+- Save the two parts of a chat-mode reply to `.md` and `.csv` and run `validate_outputs.py`; it passes. Proves
+  **Chat mode** (chat output passes the validator).
+- Upload the zip to Claude.ai with code execution off and analyse the fixture; then paste `chat-prompt.md` into
+  ChatGPT and do the same. Both replies follow the chat layout. Proves **Chat mode**.
 
 ## Open questions
 
